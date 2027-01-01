@@ -1,0 +1,33 @@
+# Сборка и кэш
+bin/
+obj/
+dist/
+.vs/
+*.user
+
+# Библиотеки FFmpeg скачивает get-ffmpeg.ps1
+src/ffmpeg/
+
+# Резервные копии и временное
+icon/old/
+*.bak
+*.tmp
+*.log
+*.old
+
+# Клипы, записи и личные настройки
+*.mp4
+*.mkv
+*.wav
+settings.json
+
+.scratch/
+backups/
+*.zip
+*.7z
+*.pdb
+*.webm
+*.mov
+*.reg
+.env*
+log.txt

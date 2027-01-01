@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <AssemblyName>GOAT Clips</AssemblyName>
+    <RootNamespace>Otkat</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
+    <StartupObject>Otkat.Program</StartupObject>
+    <Product>GOAT Clips</Product>
+    <AssemblyTitle>GOAT Clips</AssemblyTitle>
+    <Version>1.1.0</Version>
+    <Authors>lynxceo</Authors>
+    <Company>lynxceo</Company>
+    <!-- Чтобы в готовую программу не попадал путь к папке на компьютере разработчика -->
+    <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PlatformTarget>x64</PlatformTarget>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <SatelliteResourceLanguages>ru</SatelliteResourceLanguages>
+    <NoWarn>$(NoWarn);CS0649;CS0169;CA1416;WFO0003</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="FFmpeg.AutoGen" Version="9.0.1.1" />
+    <PackageReference Include="Vortice.Direct3D11" Version="3.9.0" />
+    <PackageReference Include="Vortice.D3DCompiler" Version="3.9.0" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Resource Include="icon.ico" />
+    <Content Include="ffmpeg\avcodec-63.dll;ffmpeg\avformat-63.dll;ffmpeg\avutil-61.dll;ffmpeg\swresample-7.dll;ffmpeg\swscale-10.dll;ffmpeg\FFMPEG-LICENSE.txt;ffmpeg\VERSION.txt" CopyToOutputDirectory="PreserveNewest" LinkBase="ffmpeg" />
+    <Content Include="Splash\index.html;Splash\splash.js;Splash\anton.ttf;Splash\OFL-anton.txt" CopyToOutputDirectory="PreserveNewest" LinkBase="Splash" />
+  </ItemGroup>
+</Project>

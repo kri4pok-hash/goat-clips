@@ -1,0 +1,29 @@
+<UserControl x:Class="Otkat.Editor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid Margin="24,10,24,20">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition MinHeight="180"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,14"><Button x:Name="BackBtn" DockPanel.Dock="Left" Content="&#xE72B;" Style="{StaticResource IconBtn}" WindowChrome.IsHitTestVisibleInChrome="True" Click="OnBack" ToolTip="Назад (Esc)"/>
+      <StackPanel Margin="10,0,140,0"><TextBlock x:Name="Title" Style="{StaticResource H}" FontSize="17"/><TextBlock x:Name="Meta" Style="{StaticResource Sub}"/></StackPanel></DockPanel>
+    <Border Grid.Row="1" Background="Black" CornerRadius="10" MouseLeftButtonUp="OnPlay" Cursor="Hand"><Image x:Name="View" Stretch="Uniform"/></Border>
+    <DockPanel Grid.Row="2" Margin="0,14,0,0">
+      <Button x:Name="PlayBtn" DockPanel.Dock="Left" Style="{StaticResource IconBtn}" Background="{StaticResource Accent}" Foreground="{StaticResource OnAccent}" Width="48" Height="48" FontSize="17" VerticalAlignment="Top" Click="OnPlay" ToolTip="Пробел"/>
+      <TextBlock x:Name="TimeText" DockPanel.Dock="Right" Width="86" TextAlignment="Right" Margin="0,14,0,0" Typography.NumeralAlignment="Tabular"/>
+      <ContentControl x:Name="Line" Focusable="False"/>
+    </DockPanel>
+    <StackPanel Grid.Row="3" Margin="0,10,0,0">
+      <DockPanel Margin="0,0,0,10"><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button x:Name="OnlyGame" Content="Только игра" Click="OnOnlyGame" FontSize="13" Padding="12,6" Margin="0,0,8,0"/><Button x:Name="AllBtn" Content="Включить все" Click="OnAll" FontSize="13" Padding="12,6"/></StackPanel>
+        <TextBlock x:Name="MixTitle" Text="Звуки" Style="{StaticResource H}" VerticalAlignment="Center"/></DockPanel>
+      <UniformGrid x:Name="Strips" Rows="1" Margin="-5,0"/>
+    </StackPanel>
+    <Grid Grid.Row="4" Margin="0,18,0,0">
+      <DockPanel x:Name="SaveBar">
+        <Button x:Name="ExportBtn" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Сохранить видео" Padding="24,11" Click="OnExport"/>
+        <CheckBox x:Name="Sep" DockPanel.Dock="Left" Style="{StaticResource Switch}" AutomationProperties.Name="Отдельные дорожки"/>
+        <StackPanel Margin="12,0,16,0" VerticalAlignment="Center"><TextBlock Text="Оставить звуки отдельными дорожками" FontSize="13.5"/><TextBlock x:Name="Note" Text="Для CapCut не включай: там нужна одна готовая дорожка." Style="{StaticResource Sub}"/></StackPanel>
+      </DockPanel>
+      <DockPanel x:Name="DoneBar" Visibility="Collapsed">
+        <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Показать в папке" Padding="20,11" Click="OnReveal"/><Button DockPanel.Dock="Right" Content="Изменить ещё" Padding="16,11" Margin="0,0,8,0" Click="OnMore"/>
+        <Border x:Name="Chip" Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="14,8" Margin="0,0,16,0" HorizontalAlignment="Left" Cursor="SizeAll" MouseLeftButtonDown="OnDrag"><StackPanel><TextBlock x:Name="DoneName" FontSize="13.5" TextTrimming="CharacterEllipsis"/><TextBlock Text="Готово. Перетащи этот блок прямо в CapCut" Style="{StaticResource Sub}"/></StackPanel></Border>
+      </DockPanel>
+    </Grid>
+  </Grid>
+</UserControl>
