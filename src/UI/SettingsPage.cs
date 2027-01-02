@@ -8,6 +8,8 @@ namespace Otkat;
 public sealed class SettingsPage : UserControl
 {
     public static bool Capturing;
+    /// <summary>Страница открыта в панели поверх игры: окна и ввод с клавиатуры здесь свернули бы игру.</summary>
+    public static bool InGame;
     readonly Core _c = Core.I; readonly StackPanel _p = new() { Margin = new Thickness(24, 4, 24, 28), MaxWidth = 720, HorizontalAlignment = HorizontalAlignment.Left }; readonly TextBlock _size;
     Style Sub => (Style)FindResource("Sub");
 
@@ -49,7 +51,7 @@ public sealed class SettingsPage : UserControl
         Head("Файлы");
         var fb = new Button { Content = s.Folder, HorizontalContentAlignment = HorizontalAlignment.Left, MaxWidth = 380 };
         fb.Click += (_, _) => { var d = new Microsoft.Win32.OpenFolderDialog { InitialDirectory = s.Folder, Title = "Куда сохранять откаты" }; if (d.ShowDialog(Window.GetWindow(this)) == true) { s.Folder = d.FolderName; fb.Content = s.Folder; _c.Apply(false); } };
-        Row("Папка", "Внутри создаются папки по играм", fb);
+        fb.IsEnabled = !InGame; Row("Папка", InGame ? "Меняется вне игры: выбор папки свернул бы её" : "Внутри создаются папки по играм", fb);
 
         if (!_n) {
         Head("Какая программа в какую дорожку");
@@ -102,18 +104,23 @@ public sealed class SettingsPage : UserControl
     FrameworkElement KeyBtn(Func<string> get, Action<string> set, TextBlock busy)
     {
         var b = new Button { Content = Hotkeys.Pretty(get()), MinWidth = 170 }; if (_n) b.Background = Look.Solid(System.Windows.Media.Colors.White, 0.07); bool on = false;
-        void End() { if (!on) return; on = false; Capturing = false; _c.Keys.Suspended = false; b.Content = Hotkeys.Pretty(get()); b.BorderBrush = System.Windows.Media.Brushes.Transparent; }
-        b.Click += (_, _) => { if (on) return; on = true; Capturing = true; _c.Keys.Suspended = true; b.Content = "Нажми клавиши…"; b.BorderBrush = Look.B("Accent"); b.Focus(); };
-        b.LostKeyboardFocus += (_, _) => End();
+        void End() { if (!on) return; on = false; Capturing = false; GameInput.CaptureKey = null; _c.Keys.Suspended = false; b.Content = Hotkeys.Pretty(get()); b.BorderBrush = System.Windows.Media.Brushes.Transparent; }
+        b.Click += (_, _) => { if (on) return; on = true; Capturing = true; _c.Keys.Suspended = true; b.Content = "Нажми клавиши…"; b.BorderBrush = Look.B("Accent"); if (InGame) GameInput.CaptureKey = Take; else b.Focus(); };
+        b.LostKeyboardFocus += (_, _) => End(); b.Unloaded += (_, _) => End();
         b.PreviewKeyDown += (_, e) =>
         {
             if (!on) return; e.Handled = true;
             var k = e.Key == Key.System ? e.SystemKey : e.Key; if (k == Key.ImeProcessed) k = e.ImeProcessedKey;
+            Take(k, Keyboard.Modifiers);
+        };
+        void Take(Key k, ModifierKeys m)
+        {
+            if (!on) return;
             if (k is Key.LeftAlt or Key.RightAlt or Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift or Key.LWin or Key.RWin) return;
             if (k == Key.Escape) { End(); return; }
-            var m = Keyboard.Modifiers; var t = (m.HasFlag(ModifierKeys.Control) ? "Ctrl+" : "") + (m.HasFlag(ModifierKeys.Alt) ? "Alt+" : "") + (m.HasFlag(ModifierKeys.Shift) ? "Shift+" : "") + k;
+            var t = (m.HasFlag(ModifierKeys.Control) ? "Ctrl+" : "") + (m.HasFlag(ModifierKeys.Alt) ? "Alt+" : "") + (m.HasFlag(ModifierKeys.Shift) ? "Shift+" : "") + k;
             set(t); _c.BindKeys(); _c.Apply(false); ShowBusy(busy); End();
-        };
+        }
         return b;
     }
 }

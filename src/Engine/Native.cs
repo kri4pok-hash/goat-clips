@@ -58,6 +58,9 @@ public static class Win
     [DllImport("user32")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32")] public static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+    [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+    [DllImport("user32")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("user32", CharSet = CharSet.Unicode)] static extern int GetClassNameW(IntPtr h, StringBuilder s, int n);
     [DllImport("user32")] public static extern bool IsIconic(IntPtr h);
     [DllImport("user32")] public static extern bool IsWindow(IntPtr h);
     [DllImport("user32")] public static extern bool ShowWindow(IntPtr h, int cmd);
@@ -136,6 +139,14 @@ public static class Win
             try { return GetTokenInformation(t, 20, out int v, 4, out _) && v != 0; } finally { CloseHandle(t); }
         }
         finally { CloseHandle(h); }
+    }
+
+    /// <summary>Окно закрывает весь монитор: это игра или видео на полный экран, а не рабочий стол.</summary>
+    public static bool IsFullscreen(IntPtr h, int x, int y, int w, int hh)
+    {
+        if (h == IntPtr.Zero || !GetWindowRect(h, out var r) || r.L > x || r.T > y || r.R < x + w || r.B < y + hh) return false;
+        GetWindowThreadProcessId(h, out var pid); if (pid == Environment.ProcessId) return false;
+        var c = new StringBuilder(64); GetClassNameW(h, c, 64); return c.ToString() is not ("Progman" or "WorkerW" or "Shell_TrayWnd" or "XamlExplorerHostIslandWindow");
     }
 
     public static bool SelfElevated { get; } = IsElevated((uint)Environment.ProcessId);
