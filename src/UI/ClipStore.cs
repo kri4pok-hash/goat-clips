@@ -9,7 +9,18 @@ namespace Otkat;
 
 public sealed class ClipItem
 {
-    public string Path, Game, Kind; public DateTime Time; public long Size; public double Duration; public BitmapSource Thumb; public event Action Ready;
+    public string Path, Game, Kind; public DateTime Time; public long Size; public double Duration; public event Action Ready;
+    byte[] _jpg; readonly WeakReference<BitmapSource> _live = new(null);
+    /// <summary>Картинка хранится сжатой, а развёрнутая живёт, только пока её показывают: иначе сотни клипов занимают сотни мегабайт.</summary>
+    public void SetThumb(BitmapSource b) { var e = new JpegBitmapEncoder { QualityLevel = 94 }; e.Frames.Add(BitmapFrame.Create(b)); using var m = new MemoryStream(); e.Save(m); _jpg = m.ToArray(); _live.SetTarget(b); }
+    public BitmapSource Thumb
+    {
+        get
+        {
+            if (_jpg == null) return null; if (_live.TryGetTarget(out var b)) return b;
+            b = BitmapFrame.Create(new MemoryStream(_jpg), BitmapCreateOptions.None, BitmapCacheOption.OnLoad); b.Freeze(); _live.SetTarget(b); return b;
+        }
+    }
     public void Raise() => Ready?.Invoke();
     public string When => Time.Date == DateTime.Today ? Time.ToString("HH:mm") : Time.ToString("d MMM, HH:mm");
 }
@@ -46,7 +57,7 @@ public static partial class ClipStore
             {
                 var i = ClipInfo.Read(c.Path); c.Duration = i.Duration;
                 using var v = new VideoReader(c.Path, 640, 360, 2); v.Seek(i.Duration * 0.5);
-                if (v.Next()) { var px = new byte[v.W * v.H * 4]; v.Convert(px); var b = BitmapSource.Create(v.W, v.H, 96, 96, PixelFormats.Bgr32, null, px, v.W * 4); b.Freeze(); c.Thumb = b; }
+                if (v.Next()) { var px = new byte[v.W * v.H * 4]; v.Convert(px); var b = BitmapSource.Create(v.W, v.H, 96, 96, PixelFormats.Bgr32, null, px, v.W * 4); b.Freeze(); c.SetThumb(b); }
                 Application.Current?.Dispatcher.BeginInvoke(c.Raise);
             }
             catch (Exception e) { Log.Info("миниатюра: " + e.Message); }
@@ -64,7 +75,7 @@ public static partial class ClipStore
     {
         var im = new System.Windows.Controls.Image { Stretch = Stretch.UniformToFill, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         var t = Look.Text("", h > 90 ? 12.5 : 11); var tag = new System.Windows.Controls.Border { Background = Look.Solid(Colors.Black, 0.7), CornerRadius = new CornerRadius(4), Padding = new Thickness(5, 1, 5, 2), Margin = new Thickness(h > 90 ? 8 : 4), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, Child = t, Visibility = Visibility.Collapsed };
-        void Fill() { if (c.Duration <= 0) return; im.Source = c.Thumb; t.Text = Core.Time(c.Duration); tag.Visibility = Visibility.Visible; }
+        async void Fill() { if (c.Duration <= 0) return; im.Source = await Task.Run(() => c.Thumb); t.Text = Core.Time(c.Duration); tag.Visibility = Visibility.Visible; }
         c.Ready += Fill; Fill();
         var g = new System.Windows.Controls.Grid { Width = w, Height = h, Background = Look.B("Card"), Clip = new RectangleGeometry(new Rect(0, 0, w, h), r, r) }; g.Children.Add(im); g.Children.Add(tag); return g;
     }

@@ -8,6 +8,7 @@ public static class Program
         if (args.Length > 0 && args[0] == "--selftest") return SelfTest.Run(args);
         if (args.Length > 0 && args[0] == "--exporttest") return SelfTest2.Export(args);
         int dir = Array.IndexOf(args, "--data"); if (dir >= 0) Settings.Dir = args[dir + 1]; // отдельные настройки для проверок
+        Overlay.Capturable = args.Contains("--capturable");
         var tag = dir >= 0 ? "Otkat.Test" : "Otkat";
         if (args.Contains("--restarted")) Thread.Sleep(2500);
         using var show = new EventWaitHandle(false, EventResetMode.AutoReset, tag + ".Show");

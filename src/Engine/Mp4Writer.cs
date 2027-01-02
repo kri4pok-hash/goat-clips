@@ -55,12 +55,14 @@ public sealed unsafe class Mp4Writer : IDisposable
         if (_shift[s] == long.MinValue)
         {
             // первый звуковой пакет ставим ровно в ноль (сдвиг до 10 мс не слышен), видео — точно по опорному кадру
-            _shift[s] = s == 0 ? p.P->pts : Math.Abs(p.T - _start) < 120_000 ? p.P->pts : ffmpeg.av_rescale_q(_start, Ticks, _tb[s]);
+            _shift[s] = s == 0 ? p.Pts : Math.Abs(p.T - _start) < 120_000 ? p.Pts : ffmpeg.av_rescale_q(_start, Ticks, _tb[s]);
         }
-        var c = ffmpeg.av_packet_clone(p.P);
-        c->stream_index = s;
-        c->pts -= _shift[s]; c->dts -= _shift[s];
-        if (c->dts <= _lastDts[s]) { ffmpeg.av_packet_free(&c); return; }
+        long dts = p.Dts - _shift[s];
+        if (dts <= _lastDts[s]) return;
+        // память остаётся у буфера: пакет без своего владельца FFmpeg копирует сам
+        var c = ffmpeg.av_packet_alloc();
+        c->data = p.Data; c->size = p.Size; c->flags = p.Key ? ffmpeg.AV_PKT_FLAG_KEY : 0; c->duration = p.Duration;
+        c->stream_index = s; c->pts = p.Pts - _shift[s]; c->dts = dts;
         _lastDts[s] = c->dts;
         if (c->duration <= 0) c->duration = s == 0 ? 1 : 1024;
         ffmpeg.av_packet_rescale_ts(c, _tb[s], _f->streams[s]->time_base);

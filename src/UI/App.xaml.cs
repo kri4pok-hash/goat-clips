@@ -21,7 +21,7 @@ public partial class App : Application
         _ok = Beep(880, 1320); _bad = Beep(440, 330);
         _c.Toast += (t, s, bad) => { _t.Say(t, s, bad); if (_c.S.Sounds) (bad ? _bad : _ok).Play(); };
         _c.ToggleOverlay = _o.Toggle;
-        _o.OpenClip = p => { Open(false); _w.Open(p); };
+        _o.OpenClip = p => { Open(false); Win.ForceForeground(new System.Windows.Interop.WindowInteropHelper(_w).Handle); _w.Open(p); };
         var m = new Forms.ContextMenuStrip();
         m.Items.Add("Открыть", null, (_, _) => Open()); m.Items.Add("Сохранить повтор", null, (_, _) => _c.SaveReplay()); m.Items.Add("Начать или остановить запись", null, (_, _) => _c.ToggleRecord());
         m.Items.Add("-"); m.Items.Add("Выйти", null, (_, _) => Quit());

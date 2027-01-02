@@ -23,7 +23,7 @@ public partial class MainWindow : Window
         StateChanged += (_, _) => { Root.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : default; MaxBtn.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922"; if (WindowState == WindowState.Minimized) _ed?.Pause(); };
         _tm = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(250) }; _tm.Tick += (_, _) => Live();
         _c.Changed += Sync; _c.ClipSaved += _ => Reload();
-        IsVisibleChanged += (_, _) => { if (IsVisible) { Sync(); _tm.Start(); Reload(); } else { _tm.Stop(); CloseEditor(); _splash?.Finish(); } };
+        IsVisibleChanged += (_, _) => { if (IsVisible) { Sync(); _tm.Start(); Reload(); } else { _tm.Stop(); CloseEditor(); _splash?.Finish(); Unload(); } };
         PreviewKeyDown += OnKey; TabClips.IsChecked = true;
     }
 
@@ -47,6 +47,13 @@ public partial class MainWindow : Window
         ReplayTitle.Text = s.ReplayEnabled ? "Повтор включён, " + Core.Time(s.ReplaySeconds) : "Повтор выключен";
         double b = Math.Min(e?.Hub.BufferedSeconds ?? 0, s.ReplaySeconds);
         ReplayState.Text = e?.LastError is { } err ? "Захват восстанавливается: " + err : !s.ReplayEnabled ? "Включи, чтобы сохранять последние минуты игры" : b >= s.ReplaySeconds - 1 ? "Готов сохранить всё целиком" : $"Накоплено {Core.Time(b)}";
+    }
+
+    /// <summary>Окно спрятано: картинки ему не нужны. Сборка мусора фоновая, захват она не останавливает.</summary>
+    void Unload()
+    {
+        _gen++; foreach (var p in _cards.Values) (p.Parent as Panel)?.Children.Remove(p);
+        _cards.Clear(); List.Children.Clear(); Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => GC.Collect(2, GCCollectionMode.Forced, false));
     }
 
     public async void Reload()

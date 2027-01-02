@@ -14,7 +14,7 @@
     <StartupObject>Otkat.Program</StartupObject>
     <Product>GOAT Clips</Product>
     <AssemblyTitle>GOAT Clips</AssemblyTitle>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Authors>lynxceo</Authors>
     <Company>lynxceo</Company>
     <!-- Чтобы в готовую программу не попадал путь к папке на компьютере разработчика -->
